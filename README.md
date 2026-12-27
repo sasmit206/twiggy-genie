@@ -12,6 +12,51 @@ You can edit your cart, confirm a simulated order and track it live.
 
 [Mobile view](evidence/mobile.png) · [Walkthrough](WALKTHROUGH.md) · [Architecture](ARCHITECTURE.md)
 
+## Test logins
+
+Open [Genie](https://twiggy-genie-eight-smoky.vercel.app) in a private window and choose **Create account**. Use a unique address such as `judge-<random digits>@example.com` and a new password of at least eight characters. No email verification is needed. Sign out and use **Log in** with the same details to check persistence. Each reviewer gets a private cart and history.
+
+Alternatively, run this with Node 22 to create two isolated test logins and print their credentials locally. Use the displayed email and password under **Log in**. Replace the base URL with `http://127.0.0.1:3000` to test locally. Keep the generated credentials private.
+
+```sh
+node --input-type=module <<'NODE'
+const base = 'https://twiggy-genie-eight-smoky.vercel.app'
+for (const diet of ['veg', 'jain']) {
+  const email = 'judge-' + crypto.randomUUID() + '@example.com'
+  const password = crypto.randomUUID()
+  const profile = { city: 'Bengaluru', diet, allergens: ['peanut'], budget: 500 }
+  const response = await fetch(base + '/api/signup', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password, profile })
+  })
+  if (!response.ok) throw new Error('Signup failed with HTTP ' + response.status)
+  console.log({ diet, email, password })
+}
+NODE
+```
+
+## Feature status
+
+| Feature | Status |
+|---|---|
+| Web signup, login, delivery profile, budget, cart and order tracking | Live on Vercel with Neon PostgreSQL. All three desktop and mobile browser scenarios passed. |
+| English and Hinglish chat, consent and opt-in usual order | Available. Live Groq search verified. Ambiguous requests can require clarification. |
+| `POST /api/eval/token`, Streamable HTTP `POST /mcp`, eight tools | [15/15 hosted contract checks](evidence/contract-remote.md) |
+| Simulated checkout, cancellation and delivery | Available. No real transactions. |
+| Official v1 intents | [34/40 latest results](evidence/results.md). Six requests conflict with the catalog. |
+| Time-of-day recommendations | Deferred |
+
+## AI usage log
+
+| Stage | AI assistance and verification |
+|---|---|
+| Implementation | OpenAI Codex helped design and write the TypeScript service, PostgreSQL schema, MCP tools, responsive React UI, tests and deployment scripts. The build, automated tests and external SDK checks exercised the implementation. |
+| Runtime | Groq hosts `openai/gpt-oss-20b`. The model proposes tool calls. Server code checks menu facts, prices, dietary limits, cart state and explicit approval before checkout. |
+| Evaluation and fixes | Codex reviewed failed Groq traces, narrowed tool schemas, improved search and allergy parsing, added regression checks and reran affected cases. [Results and traces](evidence/results.md) include failed attempts. |
+| Release | Codex assisted with documentation, GitHub publication, Vercel deployment, database setup and browser verification. The production Groq key is stored server-side. |
+
+See [environment settings](.env.example), [architecture](ARCHITECTURE.md) and [the five-minute walkthrough](WALKTHROUGH.md).
+
 ## Run locally
 
 Local web is http://127.0.0.1:3000 and local MCP is `http://127.0.0.1:3000/mcp`.
