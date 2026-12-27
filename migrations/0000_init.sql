@@ -1,0 +1,17 @@
+create table users(id uuid primary key default gen_random_uuid(), email text unique, password_hash text, check ((email is null)=(password_hash is null)));
+create table credentials(digest text primary key, owner uuid references users not null, kind text not null check(kind in ('web','eval','agent')), csrf text, expires timestamptz not null);
+create index on credentials(expires);
+create table profiles(owner uuid primary key references users, data jsonb not null, version integer not null default 1);
+create table restaurants(id text primary key, city text not null, is_open boolean not null, data jsonb not null);
+create index on restaurants(city);
+create table dishes(id text primary key, restaurant_id text not null references restaurants, data jsonb not null);
+create index on dishes(restaurant_id);
+create table carts(owner uuid primary key references users, version integer not null default 0, limits jsonb not null default '{}');
+create table lines(owner uuid references carts, dish_id text references dishes, quantity integer not null check(quantity between 1 and 20),primary key(owner,dish_id));
+create table quotes(id uuid primary key default gen_random_uuid(), owner uuid not null references carts, snapshot jsonb not null, expires timestamptz not null, second boolean not null, active boolean not null default true);
+create unique index one_active on quotes(owner) where active;
+create table orders(id uuid primary key default gen_random_uuid(), owner uuid not null references users, quote_id uuid unique not null references quotes, total integer not null, eta integer not null, status text not null, created timestamptz not null);
+create index on orders(owner,created);
+create table order_lines(order_id uuid references orders, dish_id text references dishes, snapshot jsonb not null,primary key(order_id,dish_id));
+create table events(order_id uuid references orders, status text, at timestamptz not null,primary key(order_id,status));
+create table conversations(owner uuid primary key references users, state jsonb not null default '{}');
