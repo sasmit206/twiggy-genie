@@ -18,7 +18,15 @@ import {
   Clock3,
   ChevronRight,
   Store,
-  Radio,
+  Sparkles,
+  Leaf,
+  Languages,
+  Star,
+  Utensils,
+  Salad,
+  CakeSlice,
+  CookingPot,
+  RotateCcw,
 } from 'lucide-react'
 import {
   cities,
@@ -31,6 +39,7 @@ import {
   type Result,
 } from '../src/schema'
 import type { Reply, Trace } from '../src/agent'
+import { Thali } from './Thali'
 import './style.css'
 const money = (n: number) => '₹' + n.toLocaleString('en-IN')
 let csrf = ''
@@ -89,6 +98,27 @@ function Account({ me, close }: { me?: Me; close?: () => void }) {
   }
   return (
     <div className={me ? 'shade' : 'signin'}>
+      {!me && (
+        <section className="welcome">
+          <Brand />
+          <div>
+            <div className="eyebrow">YOUR FOOD ASSISTANT</div>
+            <h1>
+              Tell me what
+              <br />
+              you’re <em>craving.</em>
+            </h1>
+            <p>
+              Ask in English or Hinglish. I’ll check the menus, your preferences and your budget.
+            </p>
+          </div>
+          <Thali />
+          <div className="sample">
+            <Sparkles size={18} />
+            “Kuch teekha under ₹300?”
+          </div>
+        </section>
+      )}
       <form className="card account" onSubmit={submit}>
         {me ? (
           <div className="row">
@@ -100,7 +130,7 @@ function Account({ me, close }: { me?: Me; close?: () => void }) {
         ) : (
           <>
             <Brand />
-            <h1>{signup ? 'Let’s order.' : 'Welcome back.'}</h1>
+            <h1>{signup ? 'Let’s get started' : 'Welcome back'}</h1>
             <div className="tabs">
               {['Create account', 'Log in'].map((x, i) => (
                 <button
@@ -252,7 +282,10 @@ function App() {
     return c
   }
   const browse = async (q = '', visible = true) => {
-    const s = await api<Result<'search_restaurants'>>('search_restaurants', q ? { query: q } : {})
+    const s = await api<Result<'search_restaurants'>>('search_restaurants', {
+      limit: 25,
+      ...(q ? { query: q } : {}),
+    })
     list(s.restaurants)
     toggle(visible)
   }
@@ -304,6 +337,7 @@ function App() {
     } catch (e) {
       warn((e as Error).message)
     } finally {
+      abort.current = null
       await sync().catch(() => warn('Cart disconnected. Reload to retry.'))
       wait(false)
     }
@@ -376,10 +410,23 @@ function App() {
     expired = q && Date.parse(q.expires_at) <= now
   const option = (d: Fact) => (
     <div className="dish" key={d.dish_id}>
-      <div>
+      <span className={'foodIcon ' + d.veg_type} aria-hidden="true">
+        {/brownie|chikki|jamun|custard|rasmalai/i.test(d.name) ? (
+          <CakeSlice />
+        ) : /salad|sprouts/i.test(d.name) ? (
+          <Salad />
+        ) : /rice|biryani|curry|masala/i.test(d.name) ? (
+          <CookingPot />
+        ) : (
+          <Utensils />
+        )}
+      </span>
+      <div className="dishInfo">
         <b>{d.name}</b>
         <small>
-          {money(d.price)} <Flame /> {d.spice_level}/5 <Clock3 /> {d.eta_minutes} min · {d.veg_type}
+          <strong>{money(d.price)}</strong> <Flame /> {d.spice_level}/5 <Clock3 /> {d.eta_minutes}{' '}
+          min · {d.veg_type}
+          {d.jain_friendly && d.veg_type === 'veg' ? ' · Jain' : ''}
         </small>
       </div>
       <button
@@ -388,10 +435,20 @@ function App() {
         aria-label={'Add ' + d.name}
         onClick={() => change(d.dish_id)}
       >
-        <Plus size={18} />
+        <Plus size={17} />
       </button>
     </div>
   )
+  const prompts = [
+    { title: 'Spicy < ₹300', icon: <Flame />, message: 'Show me spicy veg food under ₹300' },
+    { title: 'In 30 min', icon: <Clock3 />, message: 'What can I get in 30 minutes?' },
+    {
+      title: 'Hinglish',
+      icon: <Languages />,
+      message: 'Bhai kuch teekha veg ₹300 ke andar, peanut bilkul nahi',
+    },
+    ...(p.memory ? [{ title: 'My usual', icon: <Star />, message: 'My usual' }] : []),
+  ]
   const traces = (ts: Trace[]) => (
     <details>
       <summary>
@@ -433,25 +490,46 @@ function App() {
         <section className="chat card">
           <div className="row top">
             <b>
-              <Radio size={16} color={online ? '#167963' : '#b23607'} />{' '}
+              <span className={online ? 'liveDot' : 'liveDot offline'} />
               {online ? 'Genie' : 'Reconnecting…'}
             </b>
-            <small>Simulation only</small>
+            <div className="actions">
+              <small>Simulation only</small>
+              {history.length > 0 && (
+                <button
+                  className="pill"
+                  onClick={() => {
+                    toggle(!catalog)
+                    setTimeout(() => end.current?.scrollIntoView({ block: 'start' }), 50)
+                  }}
+                >
+                  <Store size={15} />
+                  {catalog ? 'Hide menu' : 'Browse menu'}
+                </button>
+              )}
+            </div>
           </div>
           <div className="scroll">
             {!history.length && (
               <>
-                <h1>What are you craving?</h1>
-                <p>Pick a dish or tell me your budget, spice level and deadline.</p>
-                <div className="chips">
-                  {[
-                    'Spicy veg under ₹300',
-                    'What can I get in 30 minutes?',
-                    'Bhai kuch teekha veg ₹300 ke andar, peanut bilkul nahi',
-                    ...(p.memory ? ['My usual'] : []),
-                  ].map((s) => (
-                    <button disabled={busy} key={s} onClick={() => send(s)}>
-                      {s}
+                <div className="intro">
+                  <div className="eyebrow">
+                    <Sparkles size={15} /> ASK GENIE
+                  </div>
+                  <h1>What are you craving?</h1>
+                  <p>Tell me a dish, a budget or how soon you need it.</p>
+                  <Thali />
+                </div>
+                <div className="chips prompts">
+                  {prompts.map(({ message, title, icon }) => (
+                    <button
+                      disabled={busy}
+                      key={message}
+                      onClick={() => send(message)}
+                      title={message}
+                    >
+                      {icon}
+                      {title}
                       <ChevronRight size={14} />
                     </button>
                   ))}
@@ -460,7 +538,7 @@ function App() {
             )}
             {!me.model && (
               <p className="notice">
-                Chat recommendations need OPENAI_API_KEY on the server. Menu, cart and confirmation
+                Chat recommendations need GROQ_API_KEY on the server. Menu, cart and confirmation
                 controls work here.
               </p>
             )}
@@ -472,9 +550,10 @@ function App() {
                 {turn.trace.length > 0 && traces(turn.trace)}
               </article>
             ))}
-            {busy && (
+            {busy && abort.current && (
               <article>
-                Working… {events.length > 0 && traces(events)}
+                <span className="thinking">Checking your request…</span>{' '}
+                {events.length > 0 && traces(events)}
                 <button className="pill" onClick={() => abort.current?.abort()}>
                   Stop chat
                 </button>
@@ -563,15 +642,47 @@ function App() {
                     value={query}
                     onChange={(e) => search(e.target.value)}
                   />
+                  {query && (
+                    <button
+                      type="button"
+                      aria-label="Clear search"
+                      onClick={() =>
+                        perform(async () => {
+                          search('')
+                          await browse()
+                        })
+                      }
+                    >
+                      <X size={16} />
+                    </button>
+                  )}
                   <button>Search</button>
                 </form>
-                {!shops.length && <p>No matches under these limits.</p>}
+                <div className="row menuTitle">
+                  <h3>{query ? 'Search results' : 'Menus in ' + p.city}</h3>
+                  <button
+                    className="link"
+                    onClick={() =>
+                      perform(async () => {
+                        search('')
+                        await browse()
+                      })
+                    }
+                  >
+                    <RotateCcw size={14} /> All menus
+                  </button>
+                </div>
+                {!shops.length && (
+                  <p>
+                    No matches under these limits. Try another dish or check the delivery profile.
+                  </p>
+                )}
                 {shops.map((r) => (
                   <div className="shop" key={r.restaurant_id}>
-                    <div className="row">
+                    <div className="row shopName">
                       <strong>{r.name}</strong>
                       <small>
-                        ★ {r.restaurant_rating} · {r.cuisine}
+                        <span className="rating">★ {r.restaurant_rating}</span> {r.cuisine}
                       </small>
                     </div>
                     {r.dishes.slice(0, shops.length === 1 ? 25 : 2).map(option)}
@@ -635,7 +746,8 @@ function App() {
               <X />
             </button>
           </div>
-          <small>
+          <small className="diet">
+            <Leaf size={15} />
             {cart?.restaurant?.name ?? p.city} · {cart?.limits.diet ?? p.diet}{' '}
             {cart?.limits.exclude_allergens?.length
               ? '· No ' + cart.limits.exclude_allergens.join(', ')
@@ -643,7 +755,10 @@ function App() {
           </small>
           {!cart?.lines.length && (
             <div className="empty">
-              <Soup size={40} />
+              <div className="emptyArt">
+                <Soup size={49} />
+                <Sparkles size={24} />
+              </div>
               <b>Your bowl is empty</b>
               <small>Add a dish to see your total.</small>
             </div>
@@ -684,6 +799,11 @@ function App() {
               <b>Total</b>
               <b>{money(cart?.total ?? 0)}</b>
             </div>
+            <progress
+              aria-label="Budget used"
+              value={cart?.total ?? 0}
+              max={cart?.limits.max_total ?? p.budget}
+            />
             <small>
               {money(remaining)} left of {money(cart?.limits.max_total ?? p.budget)}{' '}
               {cart?.eta_minutes ? '· ' + cart.eta_minutes + ' min' : ''}
@@ -697,23 +817,30 @@ function App() {
           >
             Preview order <ArrowUpRight size={18} />
           </button>
-          {cart && !cart.lines.length && (
-            <button
-              className="link"
-              disabled={busy}
-              onClick={() =>
-                perform(async () => {
-                  await api('reset-request', {})
-                  search('')
-                  log([])
-                  pending(undefined)
-                  await browse()
-                })
-              }
-            >
-              Start a new request
-            </button>
-          )}
+          {cart &&
+            !cart.lines.length &&
+            (history.length > 0 ||
+              cart.limits.max_total !== p.budget ||
+              cart.limits.min_spice !== undefined ||
+              cart.limits.max_eta_minutes !== undefined ||
+              cart.limits.diet !== p.diet ||
+              cart.limits.exclude_allergens?.length !== p.allergens.length) && (
+              <button
+                className="link"
+                disabled={busy}
+                onClick={() =>
+                  perform(async () => {
+                    await api('reset-request', {})
+                    search('')
+                    log([])
+                    pending(undefined)
+                    await browse()
+                  })
+                }
+              >
+                Start a new request
+              </button>
+            )}
           <button className="link" onClick={() => edit(true)}>
             Edit delivery & budget
           </button>

@@ -1,4 +1,4 @@
-import { allergens, cities, normalize, type Limits } from './schema'
+import { allergens, cities, normalize, type Limits } from './schema.js'
 export function interpret(text: string) {
   const s = text
     .trim()

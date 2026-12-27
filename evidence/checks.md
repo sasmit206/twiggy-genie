@@ -14,3 +14,7 @@ macOS arm64, Node 22.13.0, npm 10.9.2, local PostgreSQL 17 (embedded-postgres 17
 | Live evaluation | [40 skipped](skipped.jsonl). No model credentials. No strict success rate, latency, token or cost measurement. |
 
 [First failure and diagnosis](regression.md). The simulated controller tests inject tool proposals and exercise a real SDK transport. The public server, Inspector UI, hosted CI, Docker image, live provider quality and competition eligibility were not verified.
+
+## Groq configuration follow-up
+
+After switching chat and evaluations to Groq, the build, formatting check and 24/24 Vitest checks passed. Four provider checks cover the mocked Groq request and response, blank credentials, error redaction and local key reload. No real key was used. The 40-case evaluation was rerun in no-key mode and remains unmeasured.

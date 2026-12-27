@@ -10,5 +10,5 @@
     "esModuleInterop": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "scripts", "tests", "web", "*.ts"]
+  "include": ["api","src", "scripts", "tests", "web", "*.ts"]
 }

@@ -1,0 +1,13 @@
+.env*
+.git/
+.github/
+.vercel/
+work/
+test-results/
+node_modules/
+dist/
+*.zip
+*.md
+evidence/
+*.log
+twiggy_genie_v1/

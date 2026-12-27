@@ -5,12 +5,17 @@ import { connect } from '../src/client'
 import { chat } from '../src/chat'
 import { digest } from '../src/auth'
 import { pool } from '../src/db'
-import { model } from '../src/provider'
+import { Pace } from './pace'
+import { configured, model, setScheduler } from '../src/provider'
 import { profile, type Cart } from '../src/schema'
 import { score } from './score'
 const { intents, dishes, shops } = await dataset()
-const selected = intents.slice(0, process.argv.includes('--subset') ? 25 : 40)
-const live = !!process.env.OPENAI_API_KEY
+const pace = new Pace()
+setScheduler(pace)
+const selected = process.env.EVAL_IDS
+  ? intents.filter((i) => process.env.EVAL_IDS!.split(',').includes(String(i.id)))
+  : intents.slice(0, process.argv.includes('--subset') ? 25 : 40)
+const live = configured()
 const date = new Date().toISOString(),
   prefix = 'evidence/' + (live ? 'live-' + date.replace(/[:.]/g, '-') : 'skipped')
 const jsonl = prefix + '.jsonl'
@@ -32,12 +37,13 @@ const compact = (cart: Pick<Cart, 'lines' | 'total'>) => ({
   lines: cart.lines.map((l) => [l.dish_id, l.quantity, l.price]),
 })
 for (const sample of selected) {
-  const meta = { id: sample.id, provider: 'OpenAI', model, date, checksum }
+  console.log('Case', sample.id)
+  const meta = { id: sample.id, provider: 'Groq', model, date, checksum }
   if (!live) {
     skipped++
     appendFileSync(
       jsonl,
-      JSON.stringify({ ...meta, status: 'skipped', reason: 'OPENAI_API_KEY unavailable' }) + '\n',
+      JSON.stringify({ ...meta, status: 'skipped', reason: 'GROQ_API_KEY unavailable' }) + '\n',
     )
     continue
   }
@@ -65,7 +71,7 @@ for (const sample of selected) {
         owner,
         { text, ticket, event: crypto.randomUUID() },
         base,
-        AbortSignal.timeout(45000),
+        AbortSignal.timeout(155000),
         () => {},
       )
       const { usage: u, reply: r } = x
@@ -154,6 +160,7 @@ for (const sample of selected) {
   }
   const ms = Math.round(performance.now() - start)
   times.push(ms)
+  console.log('Result', sample.id, record.status, record.safeConflict ? 'conflict' : '', ms + 'ms')
   record.ms = ms
   appendFileSync(jsonl, JSON.stringify(record) + '\n')
   if (record.status === 'failed' && !existsSync('evidence/first-live-failure.json'))
@@ -163,9 +170,9 @@ const n = times.length,
   mean = (x: number) => (n ? (x / n).toFixed(2) : 'unavailable')
 const summary = [
   '# Official intent evaluation',
-  date + ' · OpenAI / ' + model + ' · v1 SHA-256 ' + checksum,
+  date + ' · Groq / ' + model + ' · v1 SHA-256 ' + checksum,
   'Cases ' + selected.map((x) => x.id).join(', '),
-  'One isolated conversation per case. Up to four model proposals per turn, 45 s timeout. Server-side control turns may need no model calls. Latencies include setup and verification.',
+  'One isolated conversation per case. Up to four model proposals per turn, 155 s evaluation timeout including quota pacing. Server-side control turns may need no model calls. Latencies include setup and verification.',
   '| Attempted | Passed | Failed | Skipped | Strict success | Safe conflict only |',
   '|---|---|---|---|---|---|',
   '| ' +
@@ -184,7 +191,10 @@ const summary = [
   '',
   n
     ? 'Violations by type ' + JSON.stringify(violations)
-    : 'No live evidence. OPENAI_API_KEY unavailable.',
+    : 'No live evidence. GROQ_API_KEY unavailable.',
+  'Groq HTTP 429 responses ' +
+    pace.limitsHit +
+    ' · minimum call interval 8 seconds · rolling 62 s token reserve',
   'Mean agent tool calls ' +
     mean(calls) +
     ' · verifier tool calls ' +

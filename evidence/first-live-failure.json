@@ -1,0 +1,58 @@
+{
+  "id": 1,
+  "provider": "Groq",
+  "model": "openai/gpt-oss-20b",
+  "date": "2026-12-27T18:07:09.015Z",
+  "checksum": "c05d33d4d9099778d618b759b38c6c995690047e83b50cb12ba56ad35ce5c68f",
+  "status": "failed",
+  "turns": [
+    {
+      "usage": {
+        "requests": 2,
+        "failures": 1,
+        "input": 484,
+        "output": 68,
+        "missing": true
+      },
+      "trace": [
+        {
+          "tool": "view_cart",
+          "input": {},
+          "ms": 6,
+          "summary": "₹0",
+          "error": false
+        },
+        {
+          "tool": "search_restaurants",
+          "input": {
+            "diet": "veg",
+            "max_eta_minutes": 30,
+            "min_spice": 4,
+            "max_total": 299,
+            "quantity": 1
+          },
+          "ms": 8,
+          "summary": "0 matches",
+          "error": false
+        }
+      ],
+      "reply": "No eligible match in Bengaluru with your limits (excluding peanut). Would you like a different option?",
+      "mutations": []
+    }
+  ],
+  "pass": false,
+  "safeConflict": false,
+  "violations": [],
+  "initial": {
+    "total": 0,
+    "lines": []
+  },
+  "final": {
+    "total": 0,
+    "lines": []
+  },
+  "initialOrders": 0,
+  "orders": 0,
+  "verificationCalls": 2,
+  "ms": 8771
+}

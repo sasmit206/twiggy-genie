@@ -6,7 +6,7 @@ flowchart LR
   X -->|Manual REST operations| C[Commerce transactions]
   X -->|Message + event ID| H[Chat session]
   H --> G[Genie controller]
-  G <-->|Proposed tools only| M[OpenAI adapter]
+  G <-->|Proposed tools only| M[Groq adapter]
   G -->|Temporary scoped credential| K[Official SDK client]
   K -->|HTTP| S[Stateless /mcp]
   E[External grader] -->|Bearer| S
@@ -23,7 +23,7 @@ The [Express app](src/server.ts) serves Vite's static output, the JSON API, stre
 
 [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) uses a new SDK server per HTTP POST. Requests with an Origin must match the allowlist. Non-browser clients can omit Origin. Bearer auth runs on every method. The server supports POST responses as JSON and returns 405 for independent GET streams. Web tracking uses a separate SSE route. [MCP transport](src/mcp.ts) publishes generated schemas and returns the same allowlisted JSON in structured and text form. Unknown arguments are rejected, including attempted acting-user fields.
 
-[Chat session code](src/chat.ts) holds a PostgreSQL advisory lock per user and reserves recent message IDs before crossing the model boundary. It stores a pending quote and issues a different UI ticket. Only the ticket travels through chat. The [controller](src/agent.ts) has no database or commerce imports. Its only ordering dependency is the [HTTP client](src/client.ts). The web route streams sanitized tool events followed by a final structured reply. The model is used for proposing tool calls, while code renders prices, replies, limits and approval controls. The [provider](src/provider.ts) follows the [function calling API](https://platform.openai.com/docs/guides/function-calling). It receives the current request, recent user text, structured menu facts, city and constraints, never credentials, addresses or confirmation IDs. Avoid putting personal details in the chat.
+[Chat session code](src/chat.ts) holds a PostgreSQL advisory lock per user and reserves recent message IDs before crossing the model boundary. It stores a pending quote and issues a different UI ticket. Only the ticket travels through chat. The [controller](src/agent.ts) has no database or commerce imports. Its only ordering dependency is the [HTTP client](src/client.ts). The web route streams sanitized tool events followed by a final structured reply. The model is used for proposing tool calls, while code renders prices, replies, limits and approval controls. The [provider](src/provider.ts) follows the [function calling API](https://console.groq.com/docs/tool-use/local-tool-calling). It receives the current request, recent user text, structured menu facts, city and constraints, never credentials, addresses or confirmation IDs. Avoid putting personal details in the chat.
 
 The planner gets three tool definitions. A proposed dish must appear in a verified read during this turn. The controller gates browsing, quantity and permitted edits, and ends after one mutation and preview. A maximum of four proposals, one provider retry, 10-second MCP deadlines, a 45-second turn deadline and disconnect cancellation bound work. An interrupted write may already have committed. Refresh the cart before retrying. No blind replay occurs. The client sends an event UUID for duplicate suppression across the latest 60 events.
 

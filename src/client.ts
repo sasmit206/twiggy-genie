@@ -1,6 +1,6 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
-import { outputs, type Tool, type Result } from './schema'
+import { outputs, type Tool, type Result } from './schema.js'
 export async function connect(base: string, token: string, signal?: AbortSignal) {
   const client = new Client({ name: 'twiggy-sdk-client', version: '1.0.0' })
   const transport = new StreamableHTTPClientTransport(new URL('/mcp', base), {

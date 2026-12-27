@@ -3,15 +3,15 @@ import { isDeepStrictEqual } from 'node:util'
 import { z } from 'zod'
 import type { Express } from 'express'
 import { rateLimit } from 'express-rate-limit'
-import { respond, type Trace, type State, type Reply } from './agent'
-import { plan, type Usage } from './provider'
-import { interpret } from './policy'
-import { auth, digest, issue, saved } from './auth'
-import { pool, transaction, fail } from './db'
-import { connect } from './client'
-import { type Cart } from './schema'
-import { call, invalidate, lockCart } from './commerce'
-import { tighter } from './limits'
+import { respond, type Trace, type State, type Reply } from './agent.js'
+import { configured, plan, type Usage } from './provider.js'
+import { interpret } from './policy.js'
+import { auth, digest, issue, saved } from './auth.js'
+import { pool, transaction, fail } from './db.js'
+import { connect } from './client.js'
+import { type Cart } from './schema.js'
+import { call, invalidate, lockCart } from './commerce.js'
+import { tighter } from './limits.js'
 const message = z.strictObject({
   text: z.string().max(600),
   ticket: z.uuid().optional(),
@@ -103,7 +103,7 @@ export async function chat(
           },
           usage,
           mutations,
-          planner: process.env.OPENAI_API_KEY ? plan : undefined,
+          planner: configured() ? plan : undefined,
         },
         { ...msg, ticket: internal },
       )
@@ -112,7 +112,7 @@ export async function chat(
       delete state.usual
       const reason = (e as Error).message
       reply = {
-        text: /^(BUDGET|DIET|ALLERGEN|CLOSED|PRICE|UNKNOWN|MIXED|SPICE|ETA|LOCATION|STALE|EMPTY|INVALID|MISSING|QUANTITY|LATE): /.test(
+        text: /^(QUOTA|BUDGET|DIET|ALLERGEN|CLOSED|PRICE|UNKNOWN|MIXED|SPICE|ETA|LOCATION|STALE|EMPTY|INVALID|MISSING|QUANTITY|LATE): /.test(
           reason,
         )
           ? reason
@@ -141,7 +141,11 @@ export function chatRoutes(app: Express, port: number) {
     res.on('close', () => controller.abort())
     const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(45000)])
     res.type('application/x-ndjson').set('X-Accel-Buffering', 'no')
-    const { reply } = await chat(c.owner, req.body, 'http://127.0.0.1:' + port, signal, (trace) =>
+    // Never forward the scoped credential to a request-supplied Host.
+    const base = process.env.VERCEL
+      ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL
+      : 'http://127.0.0.1:' + port
+    const { reply } = await chat(c.owner, req.body, base, signal, (trace) =>
       res.write(JSON.stringify({ trace }) + '\n'),
     )
     res.end(JSON.stringify({ reply }) + '\n')
@@ -155,9 +159,12 @@ export function chatRoutes(app: Express, port: number) {
       Connection: 'keep-alive',
     })
     res.flushHeaders()
+    // End cleanly before the function deadline. EventSource reconnects and catches up.
+    const reconnect = process.env.VERCEL ? setTimeout(() => res.end(), 48000) : undefined
     let last = '',
       closed = false
     res.on('close', () => {
+      if (reconnect) clearTimeout(reconnect)
       closed = true
     })
     async function refresh() {

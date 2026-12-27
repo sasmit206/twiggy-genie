@@ -1,18 +1,28 @@
-import { chatRoutes, tick } from './chat'
+import { publicQuota } from './quota.js'
+import { configured, watchLocalKey, setScheduler } from './provider.js'
+import { chatRoutes, tick } from './chat.js'
 import express, { type ErrorRequestHandler } from 'express'
 import { rateLimit } from 'express-rate-limit'
 import bcrypt from 'bcryptjs'
 import { z } from 'zod'
-import { pool, transaction, fail } from './db'
-import { profile, inputs, type Tool } from './schema'
-import { call, invalidate, lockCart } from './commerce'
-import { mcp, explain } from './mcp'
-import { auth, createUser, issue, login, saved } from './auth'
+import { pool, transaction, fail } from './db.js'
+import { profile, inputs, type Tool } from './schema.js'
+import { call, invalidate, lockCart } from './commerce.js'
+import { mcp, explain } from './mcp.js'
+import { auth, createUser, issue, login, saved } from './auth.js'
+const hosted = Boolean(process.env.VERCEL)
+if (hosted) setScheduler(publicQuota)
+else watchLocalKey()
 const app = express(),
   port = Number(process.env.PORT) || 3000
 const origins = (
   process.env.ORIGINS || 'http://localhost:' + port + ',http://127.0.0.1:' + port
 ).split(',')
+if (hosted) {
+  for (const domain of [process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_URL])
+    if (domain) origins.push('https://' + domain)
+  app.set('trust proxy', 1)
+}
 if (process.env.RENDER_EXTERNAL_URL) origins.push(process.env.RENDER_EXTERNAL_URL)
 if (process.env.PROXY_HOPS) app.set('trust proxy', Number(process.env.PROXY_HOPS))
 app.disable('x-powered-by')
@@ -79,7 +89,7 @@ app.get('/api/me', async (req, res) => {
   res.json({
     profile: await saved(c.owner),
     csrf: c.kind === 'web' ? c.csrf : undefined,
-    model: Boolean(process.env.OPENAI_API_KEY),
+    model: configured(),
   })
 })
 app.put('/api/profile', async (req, res) => {
@@ -119,14 +129,18 @@ app.post('/api/decline', async (req, res) => {
   res.json({ ok: true })
 })
 chatRoutes(app, port)
-setInterval(() => void tick().catch(() => console.warn('Simulator retry scheduled')), 2000).unref()
+if (!hosted)
+  setInterval(
+    () => void tick().catch(() => console.warn('Simulator retry scheduled')),
+    2000,
+  ).unref()
 app.post('/api/:tool', limit(600), async (req, res) => {
   const { owner } = await auth(req)
   const tool = req.params.tool as Tool
   if (!Object.hasOwn(inputs, tool)) fail('UNKNOWN', 'Unknown action.', 404)
   res.json(await call(owner, tool, req.body))
 })
-app.use(express.static('dist'))
+if (!hosted) app.use(express.static('dist'))
 app.use(((e, req, res, _next) => {
   const err = explain(e)
   if (res.headersSent) {
@@ -139,10 +153,13 @@ app.use(((e, req, res, _next) => {
   }
   res.status(err.status).json({ code: err.code, message: err.message })
 }) as ErrorRequestHandler)
-app.listen(port, process.env.HOST || '127.0.0.1', () =>
-  console.log('Twiggy listening on port', port),
-)
-setInterval(
-  () => void pool.query('delete from credentials where expires<now()').catch(() => {}),
-  3600000,
-).unref()
+export default app
+if (!hosted) {
+  app.listen(port, process.env.HOST || '127.0.0.1', () =>
+    console.log('Twiggy listening on port', port),
+  )
+  setInterval(
+    () => void pool.query('delete from credentials where expires<now()').catch(() => {}),
+    3600000,
+  ).unref()
+}

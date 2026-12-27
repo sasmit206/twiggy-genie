@@ -21,7 +21,7 @@ services:
         value: "3000"
       - key: PROXY_HOPS
         value: "1"
-      - key: OPENAI_API_KEY
+      - key: GROQ_API_KEY
         sync: false
-      - key: OPENAI_MODEL
-        value: gpt-4.1-mini
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b

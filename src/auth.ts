@@ -1,8 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { parseCookie } from 'cookie'
 import { type Request, type Response } from 'express'
-import { pool, transaction, fail, type DB } from './db'
-import type { Profile } from './schema'
+import { pool, transaction, fail, type DB } from './db.js'
+import type { Profile } from './schema.js'
 export const secret = () => randomBytes(32).toString('base64url')
 export const digest = (s: string) => createHash('sha256').update(s).digest('hex')
 export async function createUser(p: Profile, email?: string, hash?: string) {

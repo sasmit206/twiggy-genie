@@ -2,8 +2,11 @@ import 'dotenv/config'
 import pg from 'pg'
 export const pool = new pg.Pool({
   connectionString:
-    process.env.DATABASE_URL || 'postgres://postgres:twiggy@127.0.0.1:55432/postgres',
-  max: 24,
+    process.env.DATABASE_URL_UNPOOLED ||
+    process.env.DATABASE_URL ||
+    'postgres://postgres:twiggy@127.0.0.1:55432/postgres',
+  max: process.env.VERCEL ? 10 : 24,
+  idleTimeoutMillis: 8000,
 })
 export type DB = pg.PoolClient
 export async function transaction<T>(fn: (db: DB) => Promise<T>) {

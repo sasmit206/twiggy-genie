@@ -1,6 +1,6 @@
-import { tighter } from './limits'
+import { tighter } from './limits.js'
 import { isDeepStrictEqual } from 'node:util'
-import { fail, transaction, type DB, Problem } from './db'
+import { fail, transaction, type DB, Problem } from './db.js'
 import {
   inputs,
   outputs,
@@ -13,7 +13,7 @@ import {
   type Limits,
   type Order,
   type Result,
-} from './schema'
+} from './schema.js'
 
 export const needsSecond = (total: number) => total > 2000
 export function travel(a: Profile, b: Restaurant) {

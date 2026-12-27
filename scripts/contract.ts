@@ -238,5 +238,11 @@ const report = [
   ...rows,
   '',
 ].join('\n')
-writeFileSync('evidence/contract' + (failed ? '-failed' : '') + '.md', report)
+writeFileSync(
+  'evidence/contract' +
+    (new URL(base).protocol === 'https:' ? '-remote' : '') +
+    (failed ? '-failed' : '') +
+    '.md',
+  report,
+)
 process.exitCode = failed ? 1 : 0

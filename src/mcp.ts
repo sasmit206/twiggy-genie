@@ -3,10 +3,10 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { ListToolsRequestSchema, CallToolRequestSchema } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
 import type { Request, Response } from 'express'
-import { inputs, outputs, descriptions, type Tool } from './schema'
-import { call } from './commerce'
-import { Problem } from './db'
-import { auth } from './auth'
+import { inputs, outputs, descriptions, type Tool } from './schema.js'
+import { call } from './commerce.js'
+import { Problem } from './db.js'
+import { auth } from './auth.js'
 function schema(s: z.ZodType) {
   const { $schema, ...shape } = z.toJSONSchema(s, { io: 'input', target: 'draft-7' })
   return { ...shape, type: 'object' as const }

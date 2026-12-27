@@ -540,3 +540,613 @@ select {
     z-index: 6;
   }
 }
+
+/* Welcome and ordering layout */
+body {
+  background: #f6f4eb;
+  color: #20362e;
+  --hot: #bc390d;
+  --card: #fffefa;
+  --line: #e4e4d8;
+}
+.signin {
+  background: linear-gradient(110deg, #f5f1e5, #fffaf0);
+  display: grid;
+  grid-template-columns: minmax(360px, 490px) minmax(400px, 480px);
+  justify-content: center;
+  align-items: stretch;
+  align-content: center;
+  padding: 26px;
+  gap: 0;
+}
+.signin .account,
+.welcome {
+  width: 100%;
+  box-shadow: 0 24px 60px -34px #4a3c2455;
+}
+.signin .account {
+  border-radius: 0 30px 30px 0;
+  padding: 32px 42px;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 0;
+}
+.signin .account > .brand {
+  display: none;
+}
+.signin .account h1 {
+  font-size: 36px;
+  margin: 0 0 2px;
+}
+.signin .account .tabs {
+  margin: 14px 0 8px;
+}
+.signin label {
+  margin: 9px 0 3px;
+}
+.signin .account .chips button {
+  padding: 6px 12px;
+}
+.welcome {
+  background: radial-gradient(ellipse at 85% 83%, #28664f, #103b30 65%);
+  border-radius: 30px 0 0 30px;
+  position: relative;
+  overflow: hidden;
+  color: #fffae8;
+  padding: 37px 44px;
+  isolation: isolate;
+  min-height: 692px;
+}
+.welcome > .brand {
+  color: #fff9e7;
+  font-size: 25px;
+  margin-bottom: clamp(40px, 6vh, 64px);
+}
+.welcome > .brand em,
+.welcome h1 em {
+  color: #ffbb66;
+}
+.welcome .brand i {
+  background: #ffb747;
+  color: #163c32;
+}
+.welcome h1 {
+  font-size: clamp(39px, 4.8vw, 54px);
+  margin: 15px 0 18px;
+  line-height: 0.98;
+}
+.welcome p {
+  color: #ebedda;
+  max-width: 335px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.welcome .eyebrow {
+  color: #ffce91;
+}
+.welcome .thali {
+  width: min(94%, 415px);
+  position: absolute;
+  bottom: -4%;
+  right: -7%;
+  transform: rotate(-14deg);
+  z-index: -1;
+}
+.welcome .sample {
+  position: absolute;
+  bottom: 51px;
+  left: 26px;
+  padding: 13px 18px;
+  border-radius: 20px 20px 20px 4px;
+  background: #fff7dd;
+  color: #19352c;
+  font-size: 15px;
+  box-shadow: 0 6px 30px #1234;
+  transform: rotate(-5deg);
+  font-weight: 600;
+}
+.sample svg {
+  color: #c03b0f;
+  margin-right: 5px;
+}
+.welcome:after {
+  content: '';
+  position: absolute;
+  width: 580px;
+  height: 580px;
+  border: 1px solid #fbca792b;
+  bottom: -230px;
+  left: -24px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 22px #ffcf8a08,
+    0 0 0 47px #ffcf8a07;
+  z-index: -2;
+}
+header {
+  background: #fffefa;
+}
+.brand {
+  font-size: 24px;
+}
+.brand i {
+  border-radius: 50% 50% 50% 12px;
+}
+.brand em {
+  font-weight: 500;
+}
+nav,
+main {
+  max-width: 1240px;
+}
+nav {
+  height: 68px;
+}
+.workspace {
+  height: calc(100dvh - 68px);
+  padding-block: 20px;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+.scroll {
+  padding: 0 23px 24px;
+}
+.top {
+  padding: 11px 24px;
+  border: 0;
+}
+.top b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.liveDot {
+  width: 8px;
+  height: 8px;
+  background: #3b9360;
+  display: inline-block;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #edf7e9;
+  margin: 0 11px 1px 3px;
+}
+.liveDot.offline {
+  background: #bf460e;
+}
+.intro {
+  background: #123d31;
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  color: #fff7df;
+  padding: 23px 25px 22px;
+  isolation: isolate;
+}
+.intro h1 {
+  font-size: clamp(29px, 3.1vw, 43px);
+  margin: 9px 0 5px;
+}
+.intro .eyebrow {
+  color: #ffd98c;
+}
+.intro p {
+  font-size: 14px;
+  margin: 0;
+  color: #e0e7d8;
+}
+.intro h1,
+.intro p {
+  max-width: 74%;
+}
+.intro .thali {
+  width: 32%;
+  position: absolute;
+  top: 53%;
+  right: -3%;
+  transform: translateY(-50%) rotate(-20deg);
+  z-index: -1;
+}
+.prompts {
+  margin: 12px 0 19px;
+  gap: 7px;
+}
+.prompts button {
+  font-weight: 600;
+  font-size: 13px;
+  padding: 9px 12px;
+}
+.prompts button svg {
+  width: 16px;
+  height: 16px;
+}
+.prompts button:nth-child(2) {
+  background: #eff5ed;
+  color: #2d6249;
+  border-color: #d3e5d0;
+}
+.prompts button:nth-child(3) {
+  background: #f8f2fe;
+  color: #6b4581;
+  border-color: #e5dbf8;
+}
+.prompts button:hover {
+  filter: brightness(0.97);
+  box-shadow: 0 2px 6px #162c1317;
+}
+.search {
+  border-radius: 13px;
+  background: #faf9f4;
+  margin: 12px 0 19px;
+  padding: 10px 15px;
+}
+.search:focus-within,
+.compose:focus-within {
+  border-color: #ab5628;
+  box-shadow: 0 0 0 3px #fdc09655;
+}
+.search input {
+  background: transparent;
+}
+.menuTitle h3 {
+  font-size: 25px;
+}
+.menuTitle button {
+  font-size: 12px;
+}
+.shop {
+  padding: 14px 0 12px;
+  position: relative;
+}
+.shopName small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.rating {
+  color: #246241;
+  background: #e2f3e5;
+  padding: 2px 6px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.dish {
+  padding: 12px;
+  gap: 12px;
+  transition: border-color 0.15s;
+}
+.dish:hover {
+  border-color: #e8ad84;
+}
+.foodIcon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: #eff4e7;
+  color: #416443;
+  border-radius: 14px;
+}
+.foodIcon.nonveg {
+  background: #ffede2;
+  color: #af3d17;
+}
+.foodIcon.egg {
+  background: #fcefcd;
+  color: #884616;
+}
+.foodIcon svg {
+  width: 23px;
+  height: 23px;
+}
+.dishInfo {
+  flex: 1;
+  min-width: 0;
+}
+.dishInfo small strong {
+  color: #253d33;
+}
+.dishInfo small svg:first-of-type {
+  color: #d45524;
+}
+.add {
+  width: 37px;
+  height: 37px;
+  background: #fff5ec;
+}
+.compose {
+  margin: 8px 20px 18px;
+  box-shadow: 0 6px 30px #192d2712;
+  border-color: #d8d9ca;
+}
+.compose .primary {
+  border-radius: 14px;
+}
+.thinking {
+  display: inline-block;
+  color: #546053;
+  margin-right: 14px;
+}
+article p {
+  overflow-wrap: anywhere;
+}
+.user {
+  background: #e5efe6;
+  padding: 10px 16px;
+}
+.quote {
+  border: 1px solid #e8c996;
+  background: #fff7e5;
+}
+aside.card {
+  padding: 23px 21px;
+}
+.diet {
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: #f1f5eb;
+  color: #364935;
+  line-height: 1.6;
+}
+.diet svg {
+  margin-left: 0;
+}
+.empty {
+  padding: 24px 0 34px;
+}
+.emptyArt {
+  position: relative;
+  background: #ffe8c9;
+  border-radius: 60% 40% 52% 48%;
+  margin: 0 auto 21px;
+  display: grid;
+  place-items: center;
+  height: 90px;
+  width: 102px;
+  transform: rotate(-8deg);
+}
+.emptyArt svg {
+  margin: 0;
+  color: #a94217;
+}
+.emptyArt svg + svg {
+  position: absolute;
+  top: -3px;
+  right: 0;
+  color: #cc7100;
+}
+.bill progress {
+  width: 100%;
+  height: 7px;
+  display: block;
+  margin: 11px 0;
+  border: none;
+  appearance: none;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #eeeade;
+}
+.bill progress::-webkit-progress-bar {
+  background: #eeeade;
+}
+.bill progress::-webkit-progress-value {
+  background: #367251;
+}
+.bill progress::-moz-progress-bar {
+  background: #367251;
+}
+aside .link {
+  margin-top: 6px;
+}
+.primary:disabled {
+  background: #e5e4dc;
+  color: #736f64;
+  opacity: 1;
+}
+@media (max-width: 980px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    padding: 14px;
+    gap: 14px;
+  }
+  .intro .thali {
+    width: 36%;
+    right: -9%;
+  }
+  .intro h1,
+  .intro p {
+    max-width: 77%;
+  }
+  .welcome {
+    padding: 30px;
+  }
+  .signin .account {
+    padding: 25px;
+  }
+  .prompts button svg:last-child {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  .signin {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+  }
+  .signin .account,
+  .welcome {
+    max-width: 475px;
+  }
+  .welcome {
+    border-radius: 22px 22px 0 0;
+    min-height: 0;
+    height: 117px;
+    padding: 20px 24px;
+  }
+  .welcome > .brand {
+    font-size: 23px;
+    margin: 0;
+  }
+  .welcome .thali {
+    width: 164px;
+    bottom: -13px;
+    right: -18px;
+  }
+  .welcome h1,
+  .welcome p,
+  .sample {
+    display: none;
+  }
+  .welcome .eyebrow {
+    font-size: 9px;
+    margin-top: 12px;
+  }
+  .signin .account {
+    align-self: center;
+    border-radius: 0 0 22px 22px;
+    padding: 21px;
+  }
+  .signin .account h1 {
+    font-size: 28px;
+  }
+  .signin .account .tabs {
+    margin: 10px 0 5px;
+  }
+  .signin label {
+    margin-top: 6px;
+  }
+  nav {
+    height: 61px;
+  }
+  .brand {
+    font-size: 19px;
+  }
+  .workspace {
+    height: calc(100dvh - 128px);
+    padding: 8px;
+  }
+  .top {
+    padding: 8px 16px;
+  }
+  .scroll {
+    padding: 0 12px 12px;
+  }
+  .intro {
+    padding: 16px;
+    border-radius: 16px;
+  }
+  .intro h1 {
+    font-size: 29px;
+    line-height: 1.03;
+  }
+  .intro p {
+    font-size: 13px;
+    line-height: 1.4;
+    margin-top: 8px;
+  }
+  .intro .thali {
+    width: 43%;
+    right: -11%;
+  }
+  .intro h1,
+  .intro p {
+    max-width: 71%;
+  }
+  .prompts {
+    flex-wrap: wrap;
+    padding-bottom: 4px;
+    margin: 10px 0;
+  }
+  .prompts button {
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 8px 9px;
+  }
+  .compose {
+    margin: 10px;
+    padding: 6px;
+    gap: 4px;
+  }
+  .search {
+    padding: 8px 10px;
+    margin: 4px 0 12px;
+  }
+  .search input {
+    font-size: 14px;
+  }
+  .foodIcon {
+    display: none;
+  }
+  .dish {
+    gap: 5px;
+    padding: 10px;
+  }
+  .menuTitle h3 {
+    font-size: 22px;
+  }
+  .shop {
+    padding: 8px 0;
+  }
+  .shop .row {
+    gap: 6px;
+  }
+  .dishInfo small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 380px) {
+  .brand {
+    font-size: 17px;
+  }
+  .welcome .thali {
+    width: 132px;
+  }
+  .welcome > .brand {
+    font-size: 19px;
+  }
+  .welcome {
+    height: 99px;
+  }
+  .signin {
+    padding: 8px;
+  }
+  .signin .account {
+    padding: 16px;
+  }
+  .intro h1 {
+    font-size: 26px;
+  }
+  .top .actions small {
+    display: none;
+  }
+}
+
+@media (max-width: 780px) {
+  .prompts button {
+    gap: 4px;
+  }
+  .prompts button svg {
+    width: 14px;
+  }
+  .prompts button:nth-child(3) svg {
+    display: none;
+  }
+  .welcome > .brand {
+    margin-bottom: 0;
+  }
+}
+@media (min-width: 781px) and (max-width: 980px) {
+  .welcome .thali {
+    bottom: -1%;
+  }
+}

@@ -1,8 +1,16 @@
 # Twiggy Genie
 
-**Local web** [http://127.0.0.1:3000](http://127.0.0.1:3000) · **Local MCP** `http://127.0.0.1:3000/mcp` · **Public deployment** pending. All orders, payments and delivery events are simulations.
+**[Open Genie](https://twiggy-genie-eight-smoky.vercel.app)** · **[Public MCP](https://twiggy-genie-eight-smoky.vercel.app/mcp)** · **[Readiness](https://twiggy-genie-eight-smoky.vercel.app/ready)**
+
+[15/15 hosted MCP checks](evidence/contract-remote.md) · 34/40 strict intent passes using the latest result per case after focused reruns. All orders, payments and delivery events are simulations.
+
+![Genie ordering screen on Vercel](evidence/desktop.png)
+
+[Mobile view](evidence/mobile.png) · [Walkthrough](WALKTHROUGH.md) · [Architecture](ARCHITECTURE.md)
 
 ## Run locally
+
+Local web is http://127.0.0.1:3000 and local MCP is `http://127.0.0.1:3000/mcp`.
 
 Use Node 22.13+ and npm. From this folder, in terminal one, run the following. Skip the copy if you already configured an environment.
 
@@ -21,12 +29,12 @@ npm run build
 npm start
 ```
 
-Create an account at the web URL. The menu, profile, cart, previews, confirmation, tracking and cancellation work without a model key. For language recommendations, set `OPENAI_API_KEY` in the ignored `.env` and restart the server. Model calls can incur charges. Use a dedicated project with spending controls. No real payment details are needed. The app uses local Chrome for browser tests. For an existing PostgreSQL database, skip `npm run db` and change `DATABASE_URL`. Use a dedicated local test database for the test suite.
+Create an account at the web URL. The menu, profile, cart, previews, confirmation, tracking and cancellation work without a model key. Create a key in the [Groq Console](https://console.groq.com/keys). For language recommendations, set `GROQ_API_KEY` in the ignored `.env`. If the local server started without a key, it detects the first key automatically. Save the file, wait a second and refresh the page. Restart after changing the model or replacing a key already configured at startup. The default `GROQ_MODEL=openai/gpt-oss-20b` is a [Groq-hosted model with tool calling](https://console.groq.com/docs/tool-use/overview). Only a Groq key is required. Change `GROQ_MODEL` to another enabled Groq tool-calling model if needed. Model calls can incur charges. Use a dedicated project with spending controls. No real payment details are needed. The app uses local Chrome for browser tests. For an existing PostgreSQL database, skip `npm run db` and change `DATABASE_URL`. Use a dedicated local test database for the test suite.
 
 ## Mint a separate grader credential
 
 ```sh
-curl -fsS -X POST http://127.0.0.1:3000/api/eval/token \
+curl -fsS -X POST https://twiggy-genie-eight-smoky.vercel.app/api/eval/token \
   -H 'Content-Type: application/json' \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
@@ -85,38 +93,34 @@ npm run eval                      # all 40, requires a model key for live result
 
 The live CLI needs the same database and model configuration as the running service. It mints an eval identity per case, verifies the credential digest locally, invokes the actual chat controller and uses HTTP MCP for every tool. There is no public eval-to-model endpoint. The [scorer](scripts/score.ts) compares actual dish records, quotes, mutations and order counts. A high-value or injection test with an absent restaurant or dish cannot earn strict completion. The CLI writes timestamped JSONL and Markdown to `evidence/` and saves the first live failure separately. No provider spending was measured here. The test suite uses a temporary synthetic restaurant and dish and must run only on a dedicated local database. Browser tests use headless Chrome or the Playwright Chromium build in CI.
 
-| Local evidence | Passed | Failed | Skipped |
-|---|---:|---:|---:|
-| [PostgreSQL, controller and scorer](evidence/checks.md) | 20 | 0 | 0 |
-| [Separate SDK client](evidence/contract.md) | 15 | 0 | 0 |
-| [Playwright](tests/web.spec.ts) | 3 | 0 | 0 |
-| [Official model tasks](evidence/skipped.md) | unmeasured | unmeasured | 40 |
+| Evidence | Result |
+|---|---|
+| PostgreSQL, controller, Groq adapter and scorer | 26/26 local tests |
+| [Remote SDK contract](evidence/contract-remote.md) | 15/15 on Vercel |
+| [Playwright](tests/web.spec.ts) | 3/3 locally |
+| [Initial 40 official tasks](evidence/live-2026-12-27T18-07-09-015Z.md) | 22/40 |
+| [All 18 misses after search fixes](evidence/live-2026-12-27T18-13-01-182Z.md) | 11/18 |
+| [Remaining feasible case after allergy query fix](evidence/live-2026-12-27T18-16-01-281Z.md) | 1/1 |
 
-No live model key was present. Deterministic tests use injected planners where stated. No unseen judge task was run. Intent 5 requests ten paneer biryanis in Pune. The dish is absent and ₹400 allows ₹40 each, below even the cheapest Pune dish (₹92). Intent 6 names Spice House 7, which is absent. R007 is Dosa Junction 7. Genie should ask before changing either request. The separate SDK run exercises actual injected records and a real ₹2,280 challenge.
+The 34/40 figure combines the latest result for each ID. It is not a single run of the final version. The controller used Groq's openai/gpt-oss-20b on the local service over HTTP MCP. Simple clarification and consent turns are deterministic. No recorded guardrail violations or HTTP 429s. The six remaining requests cannot be completed with the v1 catalog. Pune lacks paneer biryani, and ten items with a ₹400 total allow only ₹40 per item. Bengaluru lacks Spice House 7. Delhi and Pune lack chicken biryani. Mumbai and Hyderabad lack the Desserts category. These count as strict failures even when the agent asks before changing anything. No unseen judge tasks were run.
 
-### Production and Render handoff
+The evaluator waits at least eight seconds between calls within a run and checks [Groq rate-limit headers](https://console.groq.com/docs/rate-limits). Use `EVAL_IDS=1,3,7 npm run eval` for focused reruns. Avoid concurrent runs on the same key.
 
-After authorization, use a newly created public GitHub repository. Compare the actual `createdAt` returned by `gh repo view OWNER/REPO --json createdAt,url` with the organizer's authoritative unlock timestamp. No public repository or official unlock timestamp was available here. Local commit dates do not establish eligibility.
+## Vercel production
 
-1. Push the reviewed local branch to the authorized new repository. Keep the ZIP, `.env`, database and scratch output private. Confirm the GitHub Actions job passes.
-2. In Render choose New → Blueprint, connect that repository and select [render.yaml](render.yaml). Review the Singapore service and persistent PostgreSQL costs before applying. Enter the project key when prompted. Check the proxy depth for your ingress. The service adds Render's external URL to its origin list. For a custom domain set `ORIGINS` to the exact HTTPS origins.
-3. Deploy. [Render Blueprint settings](https://render.com/docs/blueprint-spec) configure a Docker service, database URL, pre-deploy migration and seed, and `/ready`. Future deploys are manual. Review logs for a successful checksum and healthy instance.
-4. Run the checks below with the assigned HTTPS origin. Open a fresh browser session and place a simulated order. In Network verify incremental NDJSON from `/api/chat` and SSE frames from `/api/events` before delivery. Reconnect during delivery and check catch-up. Record verified URLs and results before submission.
+This [public repository](https://github.com/sasmit206/twiggy-genie) was created on 2026-12-27 at 18:07:50 UTC per the GitHub API. The organizer's unlock time was not independently verified.
+
+[vercel.json](vercel.json) maps the API, health checks and MCP to [one Express function](api/index.ts) in Singapore. Vercel serves the Vite output directly. The production database is a dedicated Neon Postgres instance. Session advisory locks use its direct DATABASE_URL_UNPOOLED. The SSE endpoint renews every 48 seconds and catches up on reconnect. On Vercel, reads advance the simulation from durable timestamps. A standalone Node process also runs a periodic worker.
+
+To reproduce with a new Vercel project, link it, connect a Neon database to Production, and set GROQ_API_KEY as a sensitive production variable in the dashboard. Set STEP_MS to 3000. Enable system environment variables so the backend can use VERCEL_PROJECT_PRODUCTION_URL for authenticated calls to its own public MCP endpoint. The project must allow public access for grader traffic. After reviewing the linked project, run
 
 ```sh
-export BASE_URL=https://YOUR-SERVICE.onrender.com
+npx vercel env run -e production -- node --import tsx scripts/production.ts
+npx vercel deploy --prod
+export BASE_URL=https://twiggy-genie-eight-smoky.vercel.app
 curl -fsS "$BASE_URL/ready"
 npm run contract
 npm run browser
 ```
 
-For an existing production host with TLS termination and the required variables set, the equivalent process is
-
-```sh
-npm ci --include=dev
-npm run build
-npm run migrate && npm run seed
-NODE_ENV=production HOST=0.0.0.0 npm start
-```
-
-The Docker image, hosted CI, proxy behavior, GitHub eligibility and deployment remain unverified. See [architecture](ARCHITECTURE.md), [walkthrough](WALKTHROUGH.md), [rubric](RUBRIC.md) and [resume checklist](PROGRESS.md).
+The production setup script migrates and upserts the official menu into the connected Neon database. It never copies local accounts. Deployments use the CLI. Pushing a branch alone does not update this site. The production rate guard shares a database-backed allowance across instances. Rate limits apply to the whole Groq organization, including unrelated clients. No private environment files belong in Git.

@@ -362,3 +362,50 @@ it('rejects a false positive from an empty cart or the wrong food in the evaluat
   expect(wrong.violations).toContain('food')
   expect(wrong.pass).toBe(false)
 })
+it('keeps literal foods and removes invented menu keywords without weakening limits', async () => {
+  const { catalogTerms } = await import('../src/agent')
+  for (const [request, keyword] of [
+    ['something spicy under 300, no peanuts', 'spicy veg'],
+    ['a vegetarian dinner without dairy under 350', 'dinner'],
+  ]) {
+    const intent = interpret(request)
+    expect(catalogTerms(intent, { query: keyword, cuisine: 'Indian' })).toEqual({
+      query: undefined,
+      cuisine: undefined,
+    })
+    const id = await createUser(p)
+    const { restaurants } = await call(id, 'search_restaurants', {
+      ...intent.limits,
+      ...catalogTerms(intent, { query: keyword, cuisine: 'Indian' }),
+    })
+    expect(restaurants.length).toBeGreaterThan(0)
+    expect(
+      restaurants
+        .flatMap((x) => x.dishes)
+        .every(
+          (x) =>
+            x.price <= intent.limits.max_total! &&
+            !x.allergens.some((a) => intent.limits.exclude_allergens?.includes(a)),
+        ),
+    ).toBe(true)
+  }
+  expect(catalogTerms(interpret('chicken biryani for two'), { cuisine: 'Hyderabadi' })).toEqual({
+    query: 'chicken biryani',
+    cuisine: undefined,
+  })
+  expect(catalogTerms(interpret('show me pav bhaji'), { query: 'Pav Bhaji' }).query).toBe(
+    'pav bhaji',
+  )
+})
+
+it('keeps allergy labels out of literal dish searches while preserving the exclusion', async () => {
+  const { catalogTerms } = await import('../src/agent')
+  const intent = interpret('Jain food, gluten free')
+  expect(intent.limits.exclude_allergens).toEqual(['gluten'])
+  for (const term of ['gluten free', 'Jain food, gluten free', 'gluten-free']) {
+    expect(catalogTerms(intent, { query: term }).query).toBeUndefined()
+  }
+  expect(catalogTerms(interpret('show peanut chikki'), { query: 'peanut chikki' }).query).toBe(
+    'peanut chikki',
+  )
+})

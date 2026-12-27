@@ -1,4 +1,4 @@
-import type { Limits } from './schema'
+import type { Limits } from './schema.js'
 const diets = ['jain', 'veg', 'eggetarian', 'nonveg'] as const
 export function tighter(a: Limits, b: Limits): Limits {
   const result: Limits = {
