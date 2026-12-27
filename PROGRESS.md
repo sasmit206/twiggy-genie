@@ -10,6 +10,7 @@ See [runnable checks by rubric](RUBRIC.md) and [evidence](evidence/checks.md).
 - [x] Responsive web ordering, status stream, opt-in memory and Chrome checks.
 - [x] Evaluator and scorer, explicit skipped report, saved regression.
 - [x] Clean local copy, CI configuration, Dockerfile, deployment handoff and walkthrough.
-- [ ] Run live cases with a configured provider and retain failure comparison if needed.
-- [ ] After publication authorization, verify unlock time and GitHub creation time, run hosted CI and deploy. Retest HTTPS, streaming and contract from an external client.
+- [x] Run all 40 official cases with Groq and [record focused reruns](evidence/results.md).
+- [x] Publish to GitHub, verify creation time, run CI, deploy to Vercel and check HTTPS, streaming and all 15 remote MCP scenarios.
+- [ ] Confirm organizer unlock time independently.
 - [ ] Consider time-of-day suggestions after core checks pass.

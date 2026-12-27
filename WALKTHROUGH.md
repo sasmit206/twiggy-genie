@@ -1,6 +1,6 @@
 # Five-minute walkthrough
 
-Start with the [quickstart](README.md) and three terminals. Keep PostgreSQL in the first and the app in the second. In the third, run `curl -fsS http://127.0.0.1:3000/ready`. Expect `{"ok":true}`. Use a fresh test email and a made-up password. Set STEP_MS to 3000 for the demo.
+Open [the deployed app](https://twiggy-genie-eight-smoky.vercel.app) for the browser demo. For local checks, start with the [quickstart](README.md) and three terminals. Keep PostgreSQL in the first and the app in the second. In the third, run `curl -fsS http://127.0.0.1:3000/ready`. Expect `{"ok":true}`. Use a fresh test email and a made-up password. Set STEP_MS to 3000 for the demo.
 
 ## 0:00–1:00 · Start with the grader
 
@@ -14,7 +14,7 @@ Create a Bengaluru veg account, exclude peanut and set ₹500. With a configured
 
 > Order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian
 
-Expand the trace. Look for a cart read, search, one eligible add and preview. Check the actual response before continuing. ₹299 is the maximum, 30 minutes counts, and each eligible dish independently meets every predicate. One verified example is D2114 at R085, ₹272, spice 4 and 18 minutes. The model may pick a different qualifying option. This live step requires a key and remains unverified.
+Expand the trace. Look for a cart read, search, one eligible add and preview. Check the actual response before continuing. ₹299 is the maximum, 30 minutes counts, and each eligible dish independently meets every predicate. One verified example is D2114 at R085, ₹272, spice 4 and 18 minutes. The model may pick a different qualifying option. On the case 1 rerun, Genie selected D1815 for ₹272.
 
 For a fully local demo without a model, use the search field for “Chaat Hub 1”, open Full menu and add Mysore Masala Dosa at ₹343. Click Preview order. The trace shows a real preview. No order exists yet. The cart uses one trip and 10 minutes of prep for a total of 30 minutes from the Bengaluru pin.
 
@@ -34,7 +34,7 @@ Point to [execute](src/commerce.ts) and [the unique quote constraint](migrations
 
 Show [the first failure](evidence/regression.md), then `npm test`. Vitest had turned the service origin into a relative asset path. The initial fix restored local defaults. Running an isolated second server showed the port override also needed to survive Vite initialization. [The config](vitest.config.ts) captures the intended origin first. Auth rejected wrong-database credentials and the corrected run passed.
 
-If asked which official case failed, explain that there is no measured live result yet. The [skipped report](evidence/skipped.md) records missing credentials. The integration failure above is independent evidence. Show [the scorer](scripts/score.ts) and explain why “ten paneer biryanis in Pune” and “Spice House 7” cannot be completed using v1. Safe handling is a specific explanation and one question. A fabricated substitution would be an error.
+Show [the live Groq traces](evidence/results.md). Case 1 improved from zero matches to five. Case 30 returned nine matches after the allergy parsing fix. Show [the scorer](scripts/score.ts) and explain why “ten paneer biryanis in Pune” and “Spice House 7” cannot be completed using v1. Safe handling is a specific explanation and one question. A fabricated substitution would be an error.
 
 ## Reset and common questions
 

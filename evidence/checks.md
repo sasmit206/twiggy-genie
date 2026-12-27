@@ -18,3 +18,7 @@ macOS arm64, Node 22.13.0, npm 10.9.2, local PostgreSQL 17 (embedded-postgres 17
 ## Groq configuration follow-up
 
 After switching chat and evaluations to Groq, the build, formatting check and 24/24 Vitest checks passed. Four provider checks cover the mocked Groq request and response, blank credentials, error redaction and local key reload. No real key was used. The 40-case evaluation was rerun in no-key mode and remains unmeasured.
+
+## Final live checks
+
+The earlier no-key reports document setup. [All 40 cases subsequently ran with Groq](results.md). Local tests passed 26/26 and browser checks passed 3/3. [GitHub CI passed](https://github.com/sasmit206/twiggy-genie/actions/runs/52151211429). Vercel served a fresh signup, streaming chat, a live Groq search and [15/15 external SDK scenarios](contract-remote.md).

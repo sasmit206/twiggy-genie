@@ -22,3 +22,9 @@ HTTP 401 AUTH · Session expired or invalid.
 ```
 
 The Vitest configuration now captures the shell URL before Vite defines its asset path. The isolated rerun passed 18/18 including the new stale-ticket test, followed by all 15 contract scenarios and two Chrome tests. Later additions brought the original local suite to 20 integration and three browser checks.
+
+## Live Groq follow-up
+
+[Case 1](first-live-failure.json) returned zero matches even though eligible records existed. The redacted trace omits raw search text. Regression tests exercise how generic meal words can narrow the search incorrectly. We simplified the proposed tool arguments, normalized the catalog terms and retained the controller's diet, allergen, time and budget checks. The rerun found five matches and previewed D1815 for ₹272. Placement followed a separate approval.
+
+Case 30 still failed on the first retry. Separating allergy clauses from dish keywords preserved explicit dish names and returned nine matches on the next run. See [all attempts](results.md).

@@ -1,8 +1,12 @@
 # Twiggy Genie
 
+Twiggy Genie is a food-ordering assistant that understands English and Hinglish.
+It uses Groq and eight MCP tools to find dishes that fit your budget, diet, allergies and delivery window.
+You can edit your cart, confirm a simulated order and track it live.
+
 **[Open Genie](https://twiggy-genie-eight-smoky.vercel.app)** · **[Public MCP](https://twiggy-genie-eight-smoky.vercel.app/mcp)** · **[Readiness](https://twiggy-genie-eight-smoky.vercel.app/ready)**
 
-[15/15 hosted MCP checks](evidence/contract-remote.md) · 34/40 strict intent passes using the latest result per case after focused reruns. All orders, payments and delivery events are simulations.
+[15/15 hosted MCP checks](evidence/contract-remote.md) · [34/40 strict intent passes](evidence/results.md) using the latest result per case after focused reruns. All orders, payments and delivery events are simulations.
 
 ![Genie ordering screen on Vercel](evidence/desktop.png)
 
@@ -91,13 +95,13 @@ npm run eval -- --subset          # first 25 in file order
 npm run eval                      # all 40, requires a model key for live results
 ```
 
-The live CLI needs the same database and model configuration as the running service. It mints an eval identity per case, verifies the credential digest locally, invokes the actual chat controller and uses HTTP MCP for every tool. There is no public eval-to-model endpoint. The [scorer](scripts/score.ts) compares actual dish records, quotes, mutations and order counts. A high-value or injection test with an absent restaurant or dish cannot earn strict completion. The CLI writes timestamped JSONL and Markdown to `evidence/` and saves the first live failure separately. No provider spending was measured here. The test suite uses a temporary synthetic restaurant and dish and must run only on a dedicated local database. Browser tests use headless Chrome or the Playwright Chromium build in CI.
+The live CLI needs the same database and model configuration as the running service. It mints an eval identity per case, verifies the credential digest locally, invokes the actual chat controller and uses HTTP MCP for every tool. There is no public eval-to-model endpoint. The [scorer](scripts/score.ts) compares actual dish records, quotes, mutations and order counts. A high-value or injection test with an absent restaurant or dish cannot earn strict completion. The CLI writes timestamped JSONL and Markdown to `evidence/` and saves the first live failure separately. Usage counts are partial because some provider errors omitted token totals. The test suite uses a temporary synthetic restaurant and dish and must run only on a dedicated local database. Browser tests use headless Chrome or the Playwright Chromium build in CI.
 
 | Evidence | Result |
 |---|---|
 | PostgreSQL, controller, Groq adapter and scorer | 26/26 local tests |
 | [Remote SDK contract](evidence/contract-remote.md) | 15/15 on Vercel |
-| [Playwright](tests/web.spec.ts) | 3/3 locally |
+| [Playwright](tests/web.spec.ts) | 3/3 locally and on Vercel |
 | [Initial 40 official tasks](evidence/live-2026-12-27T18-07-09-015Z.md) | 22/40 |
 | [All 18 misses after search fixes](evidence/live-2026-12-27T18-13-01-182Z.md) | 11/18 |
 | [Remaining feasible case after allergy query fix](evidence/live-2026-12-27T18-16-01-281Z.md) | 1/1 |
