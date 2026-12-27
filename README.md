@@ -157,7 +157,7 @@ The evaluator waits at least eight seconds between calls within a run and checks
 
 ## Vercel production
 
-This [public repository](https://github.com/sasmit206/twiggy-genie) was created on 2026-12-27 at 18:07:50 UTC per the GitHub API. The organizer's unlock time was not independently verified.
+This [public repository](https://github.com/sasmit206/twiggy-genie) was created on 2026-12-27 at 18:07:50 UTC per the GitHub API. AccioJob announced the Round 2 brief was live on December 21, before the repository was created.
 
 [vercel.json](vercel.json) maps the API, health checks and MCP to [one Express function](api/index.ts) in Singapore. Vercel serves the Vite output directly. The production database is a dedicated Neon Postgres instance. Session advisory locks use its direct DATABASE_URL_UNPOOLED. The SSE endpoint renews every 48 seconds and catches up on reconnect. On Vercel, reads advance the simulation from durable timestamps. A standalone Node process also runs a periodic worker.
 

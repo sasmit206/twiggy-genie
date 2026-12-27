@@ -12,5 +12,5 @@ See [runnable checks by rubric](RUBRIC.md) and [evidence](evidence/checks.md).
 - [x] Clean local copy, CI configuration, Dockerfile, deployment handoff and walkthrough.
 - [x] Run all 40 official cases with Groq and [record focused reruns](evidence/results.md).
 - [x] Publish to GitHub, verify creation time, run CI, deploy to Vercel and check HTTPS, streaming and all 15 remote MCP scenarios.
-- [ ] Confirm organizer unlock time independently.
+- [x] Confirm that the December 21 Round 2 launch announcement preceded repository creation on December 27.
 - [ ] Consider time-of-day suggestions after core checks pass.
